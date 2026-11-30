@@ -1,0 +1,47 @@
+module "dev_route_table" {
+  source      = "./welldyne-route-table"
+  prov_region = "home_region"
+  vpc_id      = module.dev_vpc.vpc_id[0]
+  prov_tags   = {
+        environment = "dev"
+        name        = "welldyne-rt-dev-1"
+      }
+  route_tables = {
+    "welldyne-rt-dev-public" = {
+      subnet_ids = [
+        module.dev_subnet.subnet_id[0],
+        module.dev_subnet.subnet_id[1]
+      ]
+      routes = {
+        "default" = {
+          destination_cidr_block = "0.0.0.0/0"
+          gateway_id             = module.dev_igw.igw_id[0]
+        }
+      }
+    },
+    "welldyne-rt-dev-private" = {
+      subnet_ids = [
+        module.dev_subnet.subnet_id[2],
+        module.dev_subnet.subnet_id[3]
+      ]
+      routes = {
+        "default" = {
+          destination_cidr_block = "0.0.0.0/0"
+          nat_gateway_id         = module.dev_natgw.natgw_id[0]
+        },
+        "to-onprem" = {
+          destination_cidr_block = "192.168.0.0/16"
+          transit_gateway_id     = module.dev_tgw.tgw_id
+        },
+        "to-inspection" = {
+          destination_cidr_block = "10.1.0.0/16"
+          vpc_endpoint_id        = module.dev_gwlbe.gwlbe_map["welldyne-gwlbe-dev-az1"]
+        }
+      }
+    }
+  }
+
+  providers = {
+    aws = aws.home
+  }
+}
