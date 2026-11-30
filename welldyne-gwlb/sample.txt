@@ -1,0 +1,48 @@
+gwlb_count = 2
+ 
+gwlbs = [
+{
+name = "welldyne-gwlb-dev-1"
+ 
+subnet_mappings = [
+{
+subnet_id = "subnet-12345678"
+},
+{
+subnet_id = "subnet-87654321"
+}
+]
+},
+ 
+{
+name = "welldyne-gwlb-dev-2"
+ 
+subnet_mappings = [
+{
+subnet_id = "subnet-11111111"
+},
+{
+subnet_id = "subnet-22222222"
+}
+]
+}
+]
+ 
+gwlb_target_groups = [
+{
+name = "welldyne-gwlb-tg-1"
+target_type = "instance"
+health_check_port = 80
+},
+ 
+{
+name = "welldyne-gwlb-tg-2"
+target_type = "instance"
+health_check_port = 80
+}
+]
+ 
+prov_tags = {
+environment = "dev"
+application = "welldyne"
+}
