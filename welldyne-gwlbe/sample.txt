@@ -1,0 +1,32 @@
+module "dev_gwlbe" {
+  source      = "./welldyne-gwlbe"
+  prov_region = "home_region"
+  vpc_id      = module.dev_vpc.vpc_id[0]
+ 
+  gwlb_endpoint_service_name = module.dev_gwlb.gwlb_endpoint_service_name
+ 
+  gwlbe_count = 2
+ 
+  gwlbes = [
+    {
+      name       = "welldyne-gwlbe-dev-1"
+      gwlb_index = 0
+      subnet_id  = module.dev_subnet.subnet_id[0]
+    },
+    {
+      name       = "welldyne-gwlbe-dev-2"
+      gwlb_index = 0
+      subnet_id  = module.dev_subnet.subnet_id[1]
+    }
+  ]
+ 
+  prov_tags = {
+    environment = "dev"
+    application = "welldyne"
+    managed_by  = "terraform"
+  }
+ 
+  providers = {
+    aws = aws.home
+  }
+}

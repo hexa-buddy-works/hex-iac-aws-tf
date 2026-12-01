@@ -1,0 +1,54 @@
+bucket        = "welldyne-dev-bucket"
+
+acl           = "private"
+
+force_destroy = false
+
+object_lock_enabled = false
+
+versioning = true
+
+tags = {
+  environment = "dev"
+  application = "welldyne"
+}
+
+lifecycle_rules = [
+  {
+    id      = "archive-rule"
+    enabled = true
+    prefix  = ""
+    tags    = {}
+
+    transitions = [
+      {
+        days          = 30
+        storage_class = "STANDARD_IA"
+      }
+    ]
+
+    expiration = {
+      days = 365
+    }
+  }
+]
+
+logging = {
+  target_bucket = "welldyne-log-bucket"
+  target_prefix = "s3-access-logs/"
+}
+
+cors_rules = [
+  {
+    allowed_headers = ["*"]
+    allowed_methods = ["GET"]
+    allowed_origins = ["*"]
+    expose_headers  = []
+    max_age_seconds = 3000
+  }
+]
+
+policy = jsonencode({
+  Version = "2012-10-17"
+  Statement = []
+})

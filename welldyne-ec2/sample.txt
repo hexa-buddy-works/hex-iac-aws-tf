@@ -1,0 +1,88 @@
+module "dev_ec2" {
+  source    = "./welldyne-ec2"
+  ec2_count = 2
+  tags      = {
+        environment = "dev"
+        name        = "welldyne-ec2-dev-1"
+      }
+  ec2_instances = [
+    {
+      name                        = "welldyne-ec2-dev-app-1"
+      ami_id                      = "ami-0abcdef1234567890"
+      instance_type               = "t3.medium"
+      subnet_id                   = module.dev_subnet.subnet_id[0]
+      private_ip                  = "10.0.1.10"
+      associate_public_ip_address = false
+      vpc_security_group_ids      = [module.dev_sg.sg_id[0]]
+      key_name                    = "welldyne-dev-key"
+    },
+    {
+      name                        = "welldyne-ec2-dev-app-2"
+      ami_id                      = "ami-0abcdef1234567890"
+      instance_type               = "t3.medium"
+      subnet_id                   = module.dev_subnet.subnet_id[1]
+      private_ip                  = "10.0.2.10"
+      associate_public_ip_address = false
+      vpc_security_group_ids      = [module.dev_sg.sg_id[0]]
+      key_name                    = "welldyne-dev-key"
+    }
+  ]
+
+  availability_zone                    = "us-east-1a"
+  user_data                            = null
+  ipv6_address_count                   = 0
+  ipv6_addresses                       = []
+  monitoring                           = true
+  tenancy                              = "default"
+  ebs_optimized                        = true
+  disable_api_termination              = false
+  instance_initiated_shutdown_behavior = "stop"
+  source_dest_check                    = true
+  hibernation                          = false
+  get_password_data                    = false
+
+  cpu_core_count                  = 1
+  cpu_threads_per_core            = 2
+  cpu_credits                     = "standard"
+  capacity_reservation_preference = "open"
+  enclave_enabled                 = false
+  auto_recovery                   = "default"
+
+  http_endpoint               = "enabled"
+  http_tokens                 = "required"
+  http_put_response_hop_limit = 1
+  instance_metadata_tags      = "disabled"
+
+  placement_group = null
+  host_id         = null
+
+  root_volume_type           = "gp3"
+  root_volume_size           = 50
+  root_iops                  = 3000
+  root_throughput            = 125
+  root_delete_on_termination = true
+  root_encrypted             = true
+  root_kms_key_id            = null
+  root_tags                  = { Name = "welldyne-ec2-dev-root" }
+
+  ebs_block_devices = [
+    {
+      device_name           = "/dev/sdf"
+      volume_type           = "gp3"
+      volume_size           = 100
+      iops                  = 3000
+      throughput            = 125
+      delete_on_termination = true
+      encrypted             = true
+      kms_key_id            = null
+      snapshot_id           = null
+      tags                  = { Name = "welldyne-ec2-dev-data" }
+    }
+  ]
+
+  network_interfaces = []
+
+  providers = {
+    aws = aws.home
+  }
+}

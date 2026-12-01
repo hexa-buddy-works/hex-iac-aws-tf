@@ -1,0 +1,32 @@
+eips = {
+  nat_eip_1 = {
+    domain = "vpc"
+
+    tags = {
+      environment = "dev"
+      purpose     = "nat"
+    }
+  }
+
+  nat_eip_2 = {
+    domain = "vpc"
+
+    tags = {
+      environment = "dev"
+      purpose     = "nat"
+    }
+  }
+
+  gwlb_eip = {
+    domain = "vpc"
+
+    tags = {
+      environment = "dev"
+      purpose     = "gwlb"
+    }
+  }
+}
+
+prov_tags = {
+  application = "welldyne"
+}
