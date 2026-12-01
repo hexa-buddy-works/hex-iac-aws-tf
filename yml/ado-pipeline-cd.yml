@@ -37,19 +37,19 @@ steps:
  - task: CmdLine@2
    displayName: 'Terraform Validate'
    inputs:
-     script: 'C:\Core\terrform16.4\terraform.exe validate -var-file="terraform.tfvars" -var "access_key=$(access_key)" -var "secret_key=$(secret_key)"'
+     script: 'C:\Core\terrform16.4\terraform.exe validate -var-file="$(tfvar_file).tfvars" -var "access_key=$(access_key)" -var "secret_key=$(secret_key)"'
      workingDirectory: '$(System.DefaultWorkingDirectory)/$(tf.path)'
 
  - task: CmdLine@2
    displayName: 'Terraform plan'
    inputs:
-     script: 'C:\Core\terrform16.4\terraform.exe plan -var-file="terraform.tfvars" -var "access_key=$(access_key)" -var "secret_key=$(secret_key)" -target="$(target_name)" -out="$(plan_name).out"'
+     script: 'C:\Core\terrform16.4\terraform.exe plan -var-file="$(tfvar_file).tfvars" -var "access_key=$(access_key)" -var "secret_key=$(secret_key)" -out="$(plan_name).out"'
      workingDirectory: '$(System.DefaultWorkingDirectory)/$(tf.path)'
 
  - task: CmdLine@2
    displayName: 'Terraform Apply'
    inputs:
-     script: 'C:\Core\terrform16.4\terraform.exe apply -auto-approve "$(plan_name).out"'
+     script: 'C:\Core\terrform16.4\terraform.exe apply -lock=true -auto-approve "$(plan_name).out"'
      workingDirectory: '$(System.DefaultWorkingDirectory)/$(tf.path)'    
 
 
@@ -58,10 +58,13 @@ steps:
    inputs:
     workingDirectory: '$(Build.SourcesDirectory)'
     Script: |
-      copy "$(System.DefaultWorkingDirectory)\$(tf.path)\$(plan_name).out" "$(Build.SourcesDirectory)\out\$(plan_name).out"
-      git config --global user.email "your-email@example.com"
-      git config --global user.name "Your Name"
+      terraform show $(plan_name).out > $(Build.SourcesDirectory)\out\$(plan_name).txt
+      terraform show -json $(plan_name).out > $(Build.SourcesDirectory)\out\$(plan_name).json
+      git config --global user.email "ssuryanarayanan@welldyne.com"
+      git config --global user.name "ssuryanarayanan"
       git checkout $(branch_name)
-      git add "out\$(plan_name).out"
+      git pull origin $(branch_name)
+      git add "$(Build.SourcesDirectory)\out\$(plan_name).txt"
+      git add "$(Build.SourcesDirectory)\out\$(plan_name).json"
       git commit -m "Add Terraform plan file"
       git push origin HEAD:$(branch_name)

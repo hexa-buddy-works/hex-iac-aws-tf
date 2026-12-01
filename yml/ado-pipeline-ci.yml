@@ -7,10 +7,6 @@ parameters:
   displayName: The tfvar file name that has values for the variables in the terraform module
   type: string
 
-- name: target_name
-  displayName: Target Name to apply terraform changes to. If not provided, error will be thrown.
-  type: string
-
 - name: plan_name
   displayName: Plan Name to save the terraform plan output. If not provided, error will be thrown.
   type: string
@@ -34,6 +30,7 @@ stages:
         [ -n "${{ parameters.tfvar_file }}" ] || { echo "tfvar file is required"; exit 1; }
         [ -n "${{ parameters.target_name }}" ] || { echo "target name is required"; exit 1; }
         [ -n "${{ parameters.plan_name }}" ] || { echo "plan name is required"; exit 1; }
+        [ -f "${{ parameters.tfvar_file }}" ] || { echo "tfvars file does not exist"; exit 1; }
 
 - stage: Prepare-AWS-Infrastructure-Provisioning
   displayName: 'Prepare AWS Infra Provision'
@@ -42,10 +39,10 @@ stages:
   - job: GetApproval
     displayName: 'Manual approval to provision'
     pool: server
-    timeoutInMinutes: 43800
+    timeoutInMinutes: 120
     steps:
       - task: ManualValidation@0
-        timeoutInMinutes: 43800 # task times out in 1 month
+        timeoutInMinutes: 120 # task times out in two hours
         inputs:
            notifyUsers: |
              smalasseripadman@welldyne.com
