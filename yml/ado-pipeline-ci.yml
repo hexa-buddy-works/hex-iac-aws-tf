@@ -28,7 +28,6 @@ stages:
     steps:
     - bash: |
         [ -n "${{ parameters.tfvar_file }}" ] || { echo "tfvar file is required"; exit 1; }
-        [ -n "${{ parameters.target_name }}" ] || { echo "target name is required"; exit 1; }
         [ -n "${{ parameters.plan_name }}" ] || { echo "plan name is required"; exit 1; }
         [ -f "${{ parameters.tfvar_file }}" ] || { echo "tfvars file does not exist"; exit 1; }
 
