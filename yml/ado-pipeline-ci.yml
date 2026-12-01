@@ -1,0 +1,68 @@
+trigger: none
+pr: none
+
+
+parameters:
+- name: tfvar_file
+  displayName: The tfvar file name that has values for the variables in the terraform module
+  type: string
+
+- name: target_name
+  displayName: Target Name to apply terraform changes to. If not provided, error will be thrown.
+  type: string
+
+- name: plan_name
+  displayName: Plan Name to save the terraform plan output. If not provided, error will be thrown.
+  type: string
+
+variables:
+- name: files.path
+  value: 'infrastructure'
+- name: app_name
+  value: 'infra-tf'
+- name: tf.path
+  value: 'infrastructure'
+- name: branch_name
+  value: 'release/execution-history'
+stages:
+
+- stage: ValidateParameters
+  jobs:
+  - job: Validate
+    steps:
+    - bash: |
+        [ -n "${{ parameters.tfvar_file }}" ] || { echo "tfvar file is required"; exit 1; }
+        [ -n "${{ parameters.target_name }}" ] || { echo "target name is required"; exit 1; }
+        [ -n "${{ parameters.plan_name }}" ] || { echo "plan name is required"; exit 1; }
+
+- stage: Prepare-AWS-Infrastructure-Provisioning
+  displayName: 'Prepare AWS Infra Provision'
+  jobs:
+
+  - job: GetApproval
+    displayName: 'Manual approval to provision'
+    pool: server
+    timeoutInMinutes: 43800
+    steps:
+      - task: ManualValidation@0
+        timeoutInMinutes: 43800 # task times out in 1 month
+        inputs:
+           notifyUsers: |
+             smalasseripadman@welldyne.com
+             msyed@welldyne.com
+           instructions: 'Please validate the build configuration and resume'
+           onTimeout: 'resume'
+
+  - deployment: AWSInfraDeploy
+    displayName: 'AWS-Infrastructure-Provisioning'
+    dependsOn: GetApproval
+    pool: 'WellDyneRx-WindowsCore2019'
+    environment: 'PROD'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: self
+            persistCredentials: true
+          - template: templates/infrastructure-cd.yml
+
