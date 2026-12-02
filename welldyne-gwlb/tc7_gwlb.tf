@@ -1,6 +1,6 @@
 resource "aws_lb" "wd_gwlb" {
   count                            = var.gwlb_count
-  name                             = var.gwlbs[count.index].name 
+  name                             = var.gwlbs[count.index].name
   region                           = var.wd_region[var.prov_region]
   load_balancer_type               = "gateway"
   enable_cross_zone_load_balancing = var.gwlb_enable_cross_zone_load_balancing

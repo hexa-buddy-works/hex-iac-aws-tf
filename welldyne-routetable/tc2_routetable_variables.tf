@@ -52,10 +52,10 @@ variable "route_tables" {
     subnet_ids = list(string)
     routes = map(object({
       destination_cidr_block = string
-      gateway_id = optional(string)
-      nat_gateway_id = optional(string)
-      transit_gateway_id = optional(string)
-      vpc_endpoint_id = optional(string)
+      gateway_id             = optional(string)
+      nat_gateway_id         = optional(string)
+      transit_gateway_id     = optional(string)
+      vpc_endpoint_id        = optional(string)
     }))
   }))
 }

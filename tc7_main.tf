@@ -33,7 +33,7 @@ module "dev_subnet" {
     "environment" = "dev"
     "name"        = "welldyne-pri-sn-dev"
   }
-  
+
   providers = {
     aws = aws.home
   }

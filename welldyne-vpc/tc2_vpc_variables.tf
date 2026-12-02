@@ -14,17 +14,17 @@ variable "prov_region" {
 }
 
 locals {
-  enable_dns_support         = false
-  enable_dns_hostnames       = false
+  enable_dns_support   = false
+  enable_dns_hostnames = false
 }
 
 
 variable "prov_tags" {
- description = "A map of tags to assign to the resource."
- type        = map(string)
- validation {
+  description = "A map of tags to assign to the resource."
+  type        = map(string)
+  validation {
     condition = (
-      length(var. prov_tags) > 0 
+      length(var.prov_tags) > 0
     )
     error_message = "Each VPC prov_tags map must contain a name key."
   }
@@ -77,5 +77,5 @@ variable "vpcs" {
     error_message = "Each cidr_block must be a valid CIDR block."
   }
 
-  
+
 }

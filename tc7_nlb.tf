@@ -10,8 +10,8 @@ module "welldyne-dev-nlb" {
 
   nlbs = [
     {
-      name         = "nlb1"
-      nlb_internal = true
+      name                                 = "nlb1"
+      nlb_internal                         = true
       nlb_enable_cross_zone_load_balancing = true
       subnet_mappings = [
         {
@@ -26,8 +26,8 @@ module "welldyne-dev-nlb" {
       ]
     },
     {
-      name         = "nlb2"
-      nlb_internal = true
+      name                                 = "nlb2"
+      nlb_internal                         = true
       nlb_enable_cross_zone_load_balancing = true
       subnet_mappings = [
         {

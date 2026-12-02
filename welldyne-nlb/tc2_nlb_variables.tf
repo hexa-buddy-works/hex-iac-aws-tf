@@ -39,13 +39,13 @@ variable "vpc_id" {
 
 variable "nlbs" {
   description = "List of names for the NLBs."
-  type        = list(object({
-    name = string
-    nlb_internal = bool
+  type = list(object({
+    name                                 = string
+    nlb_internal                         = bool
     nlb_enable_cross_zone_load_balancing = bool
     subnet_mappings = list(object({
-      subnet_id = string
-      allocation_id = optional(string)
+      subnet_id            = string
+      allocation_id        = optional(string)
       private_ipv4_address = optional(string)
     }))
   }))
@@ -77,10 +77,10 @@ variable "nlb_target_groups" {
 variable "nlb_listeners" {
   description = "List of listeners for NLB"
   type = list(object({
-    name              = string
-    nlb_name          = string
-    port              = number
-    protocol          = string
+    name               = string
+    nlb_name           = string
+    port               = number
+    protocol           = string
     target_group_names = list(string)
   }))
 }

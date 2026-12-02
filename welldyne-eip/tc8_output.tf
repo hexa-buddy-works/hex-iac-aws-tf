@@ -2,10 +2,10 @@ output "eip_details" {
   value = {
     for k, v in aws_eip.wd_eip :
     k => {
-      id = v.id
-      public_ip = v.public_ip
+      id            = v.id
+      public_ip     = v.public_ip
       allocation_id = v.allocation_id
-      arn = v.arn
+      arn           = v.arn
     }
   }
 }

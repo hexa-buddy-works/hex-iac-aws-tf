@@ -1,6 +1,6 @@
 resource "aws_eip" "wd_eip" {
   for_each = var.eips
-  domain = each.value.domain
+  domain   = each.value.domain
 
   tags = merge(
     var.prov_tags,

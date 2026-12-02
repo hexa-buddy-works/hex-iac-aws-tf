@@ -61,7 +61,7 @@ variable "subnet_count" {
 variable "vpc_cidr_block" {
   description = "The CIDR block for the VPC."
   type        = string
-  default = "10.0.0.0/16"
+  default     = "10.0.0.0/16"
 }
 
 variable "subnet_newbits" {
@@ -113,6 +113,6 @@ variable "availability_zones" {
 
 
 locals {
-  azs = var.availability_zones != null ? var.availability_zones : data.aws_availability_zones.available.names
+  azs        = var.availability_zones != null ? var.availability_zones : data.aws_availability_zones.available.names
   azs_status = var.availability_zones == null && var.subnet_count == length(data.aws_availability_zones.available.names)
 }

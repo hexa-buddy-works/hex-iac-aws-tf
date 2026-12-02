@@ -4,9 +4,9 @@
 
 
 resource "aws_vpc_endpoint" "wd_gwlbe" {
-  count = length(var.gwlbes)
-  vpc_id = var.vpc_id
-  service_name = try(var.gwlb_endpoint_service_name[var.gwlbes[count.index].gwlb_index],"")
+  count        = length(var.gwlbes)
+  vpc_id       = var.vpc_id
+  service_name = try(var.gwlb_endpoint_service_name[var.gwlbes[count.index].gwlb_index], "")
 
   vpc_endpoint_type = "GatewayLoadBalancer"
   subnet_ids        = [var.gwlbes[count.index].subnet_id]

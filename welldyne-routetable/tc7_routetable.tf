@@ -4,12 +4,12 @@ locals {
     {
       for route_name, route in rt.routes :
       "${rt_name}-${route_name}" => {
-        route_table_name = rt_name
+        route_table_name       = rt_name
         destination_cidr_block = route.destination_cidr_block
-        gateway_id = try(route.gateway_id, null)
-        nat_gateway_id = try(route.nat_gateway_id, null)
-        transit_gateway_id = try(route.transit_gateway_id, null)
-        vpc_endpoint_id = try(route.vpc_endpoint_id, null)
+        gateway_id             = try(route.gateway_id, null)
+        nat_gateway_id         = try(route.nat_gateway_id, null)
+        transit_gateway_id     = try(route.transit_gateway_id, null)
+        vpc_endpoint_id        = try(route.vpc_endpoint_id, null)
       }
     }
   ]...)
@@ -29,10 +29,10 @@ locals {
 }
 
 resource "aws_route_table" "wd_route_table" {
-#  region = var.wd_region[var.prov_region]
+  #  region = var.wd_region[var.prov_region]
 
   for_each = var.route_tables
-  vpc_id = var.vpc_id
+  vpc_id   = var.vpc_id
   tags = merge(
     var.prov_tags,
     {
@@ -45,8 +45,8 @@ resource "aws_route_table" "wd_route_table" {
 resource "aws_route" "wd_route" {
   for_each = local.route_entries
 
-  route_table_id         = aws_route_table.wd_route_table[each.value.route_table_name].id
-#  region                 = var.wd_region[var.prov_region]
+  route_table_id = aws_route_table.wd_route_table[each.value.route_table_name].id
+  #  region                 = var.wd_region[var.prov_region]
   destination_cidr_block = each.value.destination_cidr_block
   gateway_id             = each.value.gateway_id
   nat_gateway_id         = each.value.nat_gateway_id
@@ -60,6 +60,6 @@ resource "aws_route_table_association" "wd_rt_association" {
   for_each = local.subnet_associations
 
   route_table_id = aws_route_table.wd_route_table[each.value.route_table_name].id
-#  region         = var.wd_region[var.prov_region]
-  subnet_id      = each.value.subnet_id
+  #  region         = var.wd_region[var.prov_region]
+  subnet_id = each.value.subnet_id
 }
