@@ -1,6 +1,6 @@
 variable "wd_region" {
   type = map(string)
-  
+
   default = {
     home_region = "us-east-1"
     dr_region   = "us-west-2"
@@ -26,6 +26,6 @@ variable "eips" {
   description = "Map of EIPs to create"
   type = map(object({
     domain = optional(string, "vpc")
-    tags = optional(map(string), {})
+    tags   = optional(map(string), {})
   }))
 }

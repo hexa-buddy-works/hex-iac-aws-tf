@@ -1,37 +1,46 @@
 module "dev_ec2" {
-  source    = "./welldyne-ec2"
-  ec2_count = 2
-  tags      = {
-        environment = "dev"
-        name        = "welldyne-ec2-dev-1"
-      }
+  source = "./welldyne-ec2"
+
+  providers = {
+    aws = aws.home
+  }
+
+  tags = {
+    Environment = "dev"
+    ManagedBy   = "Terraform"
+  }
+
   ec2_instances = [
+
     {
-      name                        = "welldyne-ec2-dev-app-1"
-      ami_id                      = "ami-0abcdef1234567890"
+      name                        = "app1"
+      ami_id                      = "ami-0e35ddab05955cf57"
       instance_type               = "t3.medium"
-      subnet_id                   = module.dev_subnet.subnet_id[0]
+      subnet_id                   = module.dev_subnet.subnet_ids[0]
       private_ip                  = "10.0.1.10"
       associate_public_ip_address = false
-      vpc_security_group_ids      = [module.dev_sg.sg_id[0]]
-      key_name                    = "welldyne-dev-key"
+      vpc_security_group_ids      = [module.dev_sg.sg_ids[0]]
+      key_name                    = "dev-key"
     },
+
     {
-      name                        = "welldyne-ec2-dev-app-2"
-      ami_id                      = "ami-0abcdef1234567890"
+      name                        = "app2"
+      ami_id                      = "ami-0e35ddab05955cf57"
       instance_type               = "t3.medium"
-      subnet_id                   = module.dev_subnet.subnet_id[1]
+      subnet_id                   = module.dev_subnet.subnet_ids[1]
       private_ip                  = "10.0.2.10"
       associate_public_ip_address = false
-      vpc_security_group_ids      = [module.dev_sg.sg_id[0]]
-      key_name                    = "welldyne-dev-key"
+      vpc_security_group_ids      = [module.dev_sg.sg_ids[0]]
+      key_name                    = "dev-key"
     }
+
   ]
 
-  availability_zone                    = "us-east-1a"
-  user_data                            = null
-  ipv6_address_count                   = 0
-  ipv6_addresses                       = []
+  user_data = null
+
+  ipv6_address_count = 0
+  ipv6_addresses     = []
+
   monitoring                           = true
   tenancy                              = "default"
   ebs_optimized                        = true
@@ -41,12 +50,13 @@ module "dev_ec2" {
   hibernation                          = false
   get_password_data                    = false
 
-  cpu_core_count                  = 1
-  cpu_threads_per_core            = 2
-  cpu_credits                     = "standard"
+  cpu_core_count       = 1
+  cpu_threads_per_core = 2
+
+  cpu_credits = "standard"
   capacity_reservation_preference = "open"
-  enclave_enabled                 = false
-  auto_recovery                   = "default"
+  enclave_enabled = false
+  auto_recovery = "default"
 
   http_endpoint               = "enabled"
   http_tokens                 = "required"
@@ -63,7 +73,12 @@ module "dev_ec2" {
   root_delete_on_termination = true
   root_encrypted             = true
   root_kms_key_id            = null
-  root_tags                  = { Name = "welldyne-ec2-dev-root" }
+
+  root_tags = {
+    Name        = "root-volume"
+    Environment = "dev"
+    ManagedBy   = "Terraform"
+  }
 
   ebs_block_devices = [
     {
@@ -74,15 +89,10 @@ module "dev_ec2" {
       throughput            = 125
       delete_on_termination = true
       encrypted             = true
-      kms_key_id            = null
-      snapshot_id           = null
-      tags                  = { Name = "welldyne-ec2-dev-data" }
+      tags = {
+        Name        = "data-volume"
+        Environment = "dev"
+      }
     }
   ]
-
-  network_interfaces = []
-
-  providers = {
-    aws = aws.home
-  }
 }

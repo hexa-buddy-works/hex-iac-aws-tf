@@ -1,19 +1,19 @@
 variable "wd_region" {
   type = map(string)
   default = {
-    home_region = "us-east-1"
-    dr_region   = "us-west-2"
+    home = "us-east-1"
+    dr   = "us-west-2"
   }
   description = "Map of home and DR regions."
 }
 
 variable "prov_region" {
   type        = string
-  default     = "home_region"
+  default     = "home"
   description = "Provisioning region (selector)."
   validation {
-    condition     = contains(["home_region", "dr_region"], var.prov_region)
-    error_message = "prov_region must be home_region or dr_region."
+    condition     = contains(["home", "dr"], var.prov_region)
+    error_message = "prov_region must be home region or dr region."
   }
 }
 
@@ -33,10 +33,10 @@ variable "route_tables" {
     subnet_ids = list(string)
     routes = map(object({
       destination_cidr_block = string
-      gateway_id = optional(string)
-      nat_gateway_id = optional(string)
-      transit_gateway_id = optional(string)
-      vpc_endpoint_id = optional(string)
+      gateway_id             = optional(string)
+      nat_gateway_id         = optional(string)
+      transit_gateway_id     = optional(string)
+      vpc_endpoint_id        = optional(string)
     }))
   }))
 }

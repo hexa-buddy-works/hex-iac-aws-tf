@@ -33,7 +33,7 @@ module "dev_subnet" {
     "environment" = "dev"
     "name"        = "welldyne-pri-sn-dev"
   }
-  
+
   providers = {
     aws = aws.home
   }
@@ -54,7 +54,7 @@ module "dev_route_table" {
       routes = {
         default = {
           destination_cidr_block = "0.0.0.0/0"
-          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
+          vpc_endpoint_id = ""
         }
       }
     }
@@ -65,7 +65,7 @@ module "dev_route_table" {
       routes = {
         default = {
           destination_cidr_block = "0.0.0.0/0"
-          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
+          vpc_endpoint_id = ""
         }
         internal = {
           destination_cidr_block = "10.100.0.0/16"
@@ -76,7 +76,7 @@ module "dev_route_table" {
  
     inspection_rt = {
       subnet_ids = [
-        module.uat_subnet.subnet_id[0]
+        "test-1"
       ]
       routes = {
         internet = {
@@ -99,6 +99,105 @@ module "dev_route_table" {
   providers = {
     aws = aws.home
   }
+}
+
+module "dev_ec2" {
+  source = "./welldyne-ec2"
+
+  providers = {
+    aws = aws.home
+  }
+
+  tags = {
+    Environment = "dev"
+    ManagedBy   = "Terraform"
+  }
+
+  ec2_instances = [
+
+    {
+      name                        = "app1"
+      ami_id                      = "ami-0e35ddab05955cf57"
+      instance_type               = "t3.medium"
+      subnet_id                   = "test-1"
+      private_ip                  = "10.0.1.10"
+      associate_public_ip_address = false
+      vpc_security_group_ids      = ["test-1"]
+      key_name                    = "dev-key"
+    },
+
+    {
+      name                        = "app2"
+      ami_id                      = "ami-0e35ddab05955cf57"
+      instance_type               = "t3.medium"
+      subnet_id                   = "test-1"
+      private_ip                  = "10.0.2.10"
+      associate_public_ip_address = false
+      vpc_security_group_ids      = ["test-1"]
+      key_name                    = "dev-key"
+    }
+
+  ]
+
+  user_data = null
+
+  ipv6_address_count = 0
+  ipv6_addresses     = []
+
+  monitoring                           = true
+  tenancy                              = "default"
+  ebs_optimized                        = true
+  disable_api_termination              = false
+  instance_initiated_shutdown_behavior = "stop"
+  source_dest_check                    = true
+  hibernation                          = false
+  get_password_data                    = false
+
+  cpu_core_count       = 1
+  cpu_threads_per_core = 2
+
+  cpu_credits = "standard"
+  capacity_reservation_preference = "open"
+  enclave_enabled = false
+  auto_recovery = "default"
+
+  http_endpoint               = "enabled"
+  http_tokens                 = "required"
+  http_put_response_hop_limit = 1
+  instance_metadata_tags      = "disabled"
+
+  placement_group = null
+  host_id         = null
+
+  root_volume_type           = "gp3"
+  root_volume_size           = 50
+  root_iops                  = 3000
+  root_throughput            = 125
+  root_delete_on_termination = true
+  root_encrypted             = true
+  root_kms_key_id            = null
+
+  root_tags = {
+    Name        = "root-volume"
+    Environment = "dev"
+    ManagedBy   = "Terraform"
+  }
+
+  ebs_block_devices = [
+    {
+      device_name           = "/dev/sdf"
+      volume_type           = "gp3"
+      volume_size           = 100
+      iops                  = 3000
+      throughput            = 125
+      delete_on_termination = true
+      encrypted             = true
+      tags = {
+        Name        = "data-volume"
+        Environment = "dev"
+      }
+    }
+  ]
 }
 
 /*
