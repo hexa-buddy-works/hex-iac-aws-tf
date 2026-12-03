@@ -42,6 +42,65 @@ module "dev_subnet" {
   subnet_newbits_list = [11, 12]
 }
 
+module "dev_route_table" {
+  source      = "./welldyne-routetable"
+  prov_region = "home"
+  vpc_id = module.dev_vpc.vpc_id[0]
+  route_tables = {
+    private_rt_1 = {
+      subnet_ids = [
+        module.dev_subnet.subnet_id[0]
+      ]
+      routes = {
+        default = {
+          destination_cidr_block = "0.0.0.0/0"
+          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
+        }
+      }
+    }
+    private_rt_2 = {
+      subnet_ids = [
+        module.dev_subnet.subnet_id[1]
+      ]
+      routes = {
+        default = {
+          destination_cidr_block = "0.0.0.0/0"
+          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
+        }
+        internal = {
+          destination_cidr_block = "10.100.0.0/16"
+          transit_gateway_id = "tgw-xxxxxxxx"
+        }
+      }
+    }
+ 
+    inspection_rt = {
+      subnet_ids = [
+        module.uat_subnet.subnet_id[0]
+      ]
+      routes = {
+        internet = {
+          destination_cidr_block = "0.0.0.0/0"
+          gateway_id = "igw-xxxxxxxx"
+        }
+        spoke = {
+          destination_cidr_block = "172.16.0.0/12"
+          transit_gateway_id = "tgw-yyyyyyyy"
+        }
+      }
+    }
+  }
+ 
+  prov_tags = {
+    environment = "dev"
+    project = "welldyne"
+  }
+ 
+  providers = {
+    aws = aws.home
+  }
+}
+
 /*
 module "dev_gwlb" {
   source      = "./welldyne-gwlb"
@@ -303,64 +362,7 @@ module "qa_gwlbe" {
   }
 }
 
-module "dev_route_table" {
-  source      = "./welldyne-routetable"
-  prov_region = "home_region"
-  vpc_id = module.dev_vpc.vpc_id[0]
-  route_tables = {
-    private_rt_1 = {
-      subnet_ids = [
-        module.dev_subnet.subnet_id[0]
-      ]
-      routes = {
-        default = {
-          destination_cidr_block = "0.0.0.0/0"
-          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
-        }
-      }
-    }
-    private_rt_2 = {
-      subnet_ids = [
-        module.dev_subnet.subnet_id[1]
-      ]
-      routes = {
-        default = {
-          destination_cidr_block = "0.0.0.0/0"
-          vpc_endpoint_id = module.dev_gwlbe.gwlbe_id[0]
-        }
-        internal = {
-          destination_cidr_block = "10.100.0.0/16"
-          transit_gateway_id = "tgw-xxxxxxxx"
-        }
-      }
-    }
- 
-    inspection_rt = {
-      subnet_ids = [
-        module.uat_subnet.subnet_id[0]
-      ]
-      routes = {
-        internet = {
-          destination_cidr_block = "0.0.0.0/0"
-          gateway_id = "igw-xxxxxxxx"
-        }
-        spoke = {
-          destination_cidr_block = "172.16.0.0/12"
-          transit_gateway_id = "tgw-yyyyyyyy"
-        }
-      }
-    }
-  }
- 
-  prov_tags = {
-    environment = "dev"
-    project = "welldyne"
-  }
- 
-  providers = {
-    aws = aws.home
-  }
-}
+
  
 module "qa_route_table" {
   source      = "./welldyne-routetable"

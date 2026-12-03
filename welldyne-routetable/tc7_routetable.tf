@@ -1,33 +1,3 @@
-locals {
-  route_entries = merge([
-    for rt_name, rt in var.route_tables :
-    {
-      for route_name, route in rt.routes :
-      "${rt_name}-${route_name}" => {
-        route_table_name = rt_name
-        destination_cidr_block = route.destination_cidr_block
-        gateway_id = try(route.gateway_id, null)
-        nat_gateway_id = try(route.nat_gateway_id, null)
-        transit_gateway_id = try(route.transit_gateway_id, null)
-        vpc_endpoint_id = try(route.vpc_endpoint_id, null)
-      }
-    }
-  ]...)
-}
-
-locals {
-  subnet_associations = merge([
-    for rt_name, rt in var.route_tables :
-    {
-      for idx, subnet_id in rt.subnet_ids :
-      "${rt_name}-${idx}" => {
-        route_table_name = rt_name
-        subnet_id        = subnet_id
-      }
-    }
-  ]...)
-}
-
 resource "aws_route_table" "wd_route_table" {
 #  region = var.wd_region[var.prov_region]
 

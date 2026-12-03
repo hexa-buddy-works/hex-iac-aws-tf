@@ -142,7 +142,7 @@ Displays the map of route table name to route table ARN of all the route table(s
 
 ## How to execute pipeline to create Route Table(s)
 
-Create a terrform file "tc7_route_tables.tf" or use the existing file "tc7_main.tf/tc7_route_tables.tf". Append the below terraform code snippet. replace "< name of my choice >" with the resource creation name you wish. Set the pipeline parameter as below and execute the pipeline
+Create a terrform file "tc7_route_tables.tf" or use the existing file "tc7_main.tf/tc7_route_tables.tf". Append the below terraform code snippet. replace "< name of my choice >" with the resource creation name you wish.
 
 ```hcl
 
@@ -191,8 +191,5 @@ module "< name of my choice >" {
   }
 }
 
-
-Pipeline Parameter 
-Target Name : module.< name of my choice >
 
 ```
